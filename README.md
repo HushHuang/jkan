@@ -45,6 +45,20 @@ To watch for front-end asset changes during development, run in a separate termi
 npm run watch
 ```
 
+## Browser smoke tests
+
+With the site running, use a separate terminal and a Python 3 virtual environment:
+
+```bash
+python -m pip install "selenium>=4.11,<5"
+python -m unittest discover -s _tests -v
+```
+
+The tests open a dataset and an organisation from their listings, check the
+detail pages and wait for the organisation's datasets. They use headless Chrome
+by default. Set `JKAN_BROWSER` to `firefox` or `edge` to use another installed browser.
+To check a published site, set `JKAN_URL` to its root URL before running the tests.
+
 ## Docker
 
 You can run the full site using Docker without installing Ruby or Node locally:
