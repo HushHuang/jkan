@@ -61,14 +61,55 @@ const BLOCK_ELEMENTS = new Set([
   'TBODY', 'TD', 'TFOOT', 'TH', 'THEAD', 'TR', 'UL'
 ])
 
-// Index the full description without tags, attributes or non-content text.
-export function htmlToSearchText(html) {
-  if (!html || !/[<&]/.test(html)) return html || ''
-
+function parseDescription(html) {
   const template = document.createElement('template')
   template.innerHTML = html
   const content = template.content
   content.querySelectorAll('style, script, noscript, title, [hidden]').forEach(node => node.remove())
+  return content
+}
+
+const DESCRIPTION_TAGS = new Set([
+  'A', 'ABBR', 'B', 'BLOCKQUOTE', 'BR', 'CAPTION', 'CODE', 'DD', 'DIV', 'DL', 'DT',
+  'EM', 'FIGCAPTION', 'FIGURE', 'HR', 'I', 'LI', 'OL', 'P', 'PRE', 'SPAN', 'STRONG',
+  'SUB', 'SUP', 'TABLE', 'TBODY', 'TD', 'TFOOT', 'TH', 'THEAD', 'TR', 'U', 'UL'
+])
+
+// Keep the portal's text, links and structure, but use the site's typography.
+export function descriptionFragment(html) {
+  const content = parseDescription(html)
+  for (const element of content.querySelectorAll('*')) {
+    if (/^H[1-6]$/.test(element.tagName)) {
+      const paragraph = document.createElement('p')
+      const bold = document.createElement('strong')
+      bold.append(...element.childNodes)
+      paragraph.append(bold)
+      element.replaceWith(paragraph)
+    } else if (!DESCRIPTION_TAGS.has(element.tagName)) {
+      element.replaceWith(...element.childNodes)
+    } else {
+      for (const {name, value} of Array.from(element.attributes)) {
+        if (['title', 'lang', 'dir', 'colspan', 'rowspan', 'scope'].includes(name)) continue
+        if (element.tagName === 'A' && name === 'href') {
+          try {
+            const url = new URL(value, document.baseURI)
+            if (['http:', 'https:', 'mailto:'].includes(url.protocol)) continue
+          } catch {
+            // Keep the link text even if its destination is malformed.
+          }
+        }
+        element.removeAttribute(name)
+      }
+    }
+  }
+  return content
+}
+
+// Index the full description without tags, attributes or non-content text.
+export function htmlToSearchText(html) {
+  if (!html || !/[<&]/.test(html)) return html || ''
+
+  const content = parseDescription(html)
 
   // Keep paragraphs apart but preserve words split by inline formatting.
   for (const node of content.querySelectorAll('*')) {
@@ -87,7 +128,7 @@ export function htmlToSearchText(html) {
 export function clipHtml(html, maxLength) {
   if (!html) return ''
 
-  const source = new DOMParser().parseFromString(html, 'text/html').body
+  const source = descriptionFragment(html)
   const output = document.createElement('div')
   let length = 0
   let started = false

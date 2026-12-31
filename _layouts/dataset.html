@@ -47,7 +47,9 @@ layout: default
       <h1>
         <span property="dct:title">{{ page.title }}</span>
       </h1>
-      <p property="dct:description">{{ page.notes }}</p>
+      <div property="dct:description" data-hook="dataset-description" data-notes="{{ page.notes | escape }}">
+        {{ page.notes | strip_html | escape_once }}
+      </div>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">

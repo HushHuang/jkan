@@ -1,10 +1,15 @@
 import Modal from 'bootstrap/js/dist/modal'
 import tmpDatasetMixedContentModal from '../templates/dataset-mixed-content-modal'
 
-import { queryAllByHook } from '../util'
+import { descriptionFragment, queryAllByHook, queryByHook } from '../util'
 
 export default class {
   constructor(opts) {
+    const description = queryByHook('dataset-description', opts.el)
+    if (description?.dataset.notes) {
+      description.replaceChildren(descriptionFragment(description.dataset.notes))
+    }
+
     const elements = {
       resourceItems: queryAllByHook('resource-item', opts.el)
     }
