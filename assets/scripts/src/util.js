@@ -85,6 +85,10 @@ export function descriptionFragment(html) {
       bold.append(...element.childNodes)
       paragraph.append(bold)
       element.replaceWith(paragraph)
+    } else if (!DESCRIPTION_TAGS.has(element.tagName) && BLOCK_ELEMENTS.has(element.tagName)) {
+      const block = document.createElement('div')
+      block.append(...element.childNodes)
+      element.replaceWith(block)
     } else if (!DESCRIPTION_TAGS.has(element.tagName)) {
       element.replaceWith(...element.childNodes)
     } else {

@@ -48,7 +48,13 @@ layout: default
         <span property="dct:title">{{ page.title }}</span>
       </h1>
       <div property="dct:description" data-hook="dataset-description" data-notes="{{ page.notes | escape }}">
-        {{ page.notes | strip_html | escape_once }}
+        {%- comment -%}Keep words apart in the plain-text fallback before JavaScript loads.{%- endcomment -%}
+        {%- assign fallback = page.notes | default: "" -%}
+        {%- assign breaks = "</p> </div> </li> </td> </th> </section> </article> </h1> </h2> </h3> </h4> </h5> </h6> <br> <br/>" | split: " " -%}
+        {%- for boundary in breaks -%}
+          {%- assign fallback = fallback | replace: boundary, " " -%}
+        {%- endfor -%}
+        {{ fallback | replace: "<br />", " " | strip_html | escape_once }}
       </div>
 
       <div class="row g-4">
